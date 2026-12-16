@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Student marks and average scores across five subjects.">
+  <title>Student Marks Report</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #172033;
+      background: #f3f6fb;
+    }
+
+    body {
+      margin: 0;
+      padding: 3rem 1rem;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      margin-top: 0;
+      color: #526078;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 1.5rem;
+      border-radius: 0.75rem;
+      background: #fff;
+      box-shadow: 0 8px 24px rgb(23 32 51 / 8%);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th,
+    td {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid #e6eaf0;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #eaf0fb;
+      color: #34425c;
+      font-size: 0.875rem;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    td:last-child {
+      font-weight: 700;
+      color: #174ea6;
+    }
+
+    #status {
+      min-height: 1.5rem;
+      color: #526078;
+    }
+
+    #status.error {
+      color: #a12622;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Student Marks Report</h1>
+    <p class="subtitle">Marks by subject and each student's average across five subjects.</p>
+    <p id="status" role="status">Loading marks…</p>
+    <div class="table-wrap">
+      <table>
+        <thead id="table-head"></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </main>
+  <script>
+    async function loadMarks() {
+      const status = document.querySelector("#status");
+
+      try {
+        const response = await fetch("./marks.csv", { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`Could not load marks.csv (${response.status}).`);
+        }
+
+        const lines = (await response.text()).trim().split(/\r?\n/);
+        const headers = lines[0].split(",").map((value) => value.trim());
+        if (headers.length < 2 || headers[0] !== "Student") {
+          throw new Error("marks.csv must start with Student and subject columns.");
+        }
+
+        const rows = lines.slice(1).filter((line) => line.trim()).map((line) => {
+          const values = line.split(",").map((value) => value.trim());
+          if (values.length !== headers.length || !values[0]) {
+            throw new Error("Each row in marks.csv must include a student and a mark for every subject.");
+          }
+
+          const marks = values.slice(1).map(Number);
+          if (marks.some((mark) => !Number.isFinite(mark))) {
+            throw new Error(`Invalid mark for ${values[0]}.`);
+          }
+
+          return { name: values[0], marks };
+        });
+
+        if (rows.length === 0) {
+          throw new Error("marks.csv does not contain any students.");
+        }
+
+        const head = document.querySelector("#table-head");
+        const headerRow = document.createElement("tr");
+        [...headers, "Average"].forEach((label) => {
+          const th = document.createElement("th");
+          th.scope = "col";
+          th.textContent = label;
+          headerRow.append(th);
+        });
+        head.replaceChildren(headerRow);
+
+        const body = document.querySelector("#table-body");
+        rows.forEach(({ name, marks }) => {
+          const row = document.createElement("tr");
+          [name, ...marks, (marks.reduce((total, mark) => total + mark, 0) / marks.length).toFixed(2)]
+            .forEach((value) => {
+              const cell = document.createElement("td");
+              cell.textContent = value;
+              row.append(cell);
+            });
+          body.append(row);
+        });
+
+        status.textContent = `${rows.length} students loaded.`;
+      } catch (error) {
+        status.textContent = error.message;
+        status.classList.add("error");
+      }
+    }
+
+    loadMarks();
+  </script>
+</body>
+</html>
