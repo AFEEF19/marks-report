@@ -7,37 +7,52 @@
   <title>Student Marks Report</title>
   <style>
     :root {
-      color-scheme: light;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: #172033;
-      background: #f3f6fb;
+      color-scheme: dark;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: #edf7f5;
+      background: #101816;
     }
 
     body {
       margin: 0;
-      padding: 3rem 1rem;
+      min-height: 100vh;
+      padding: 3.5rem 1rem;
+      background:
+        radial-gradient(circle at top right, rgb(45 212 191 / 12%), transparent 28rem),
+        linear-gradient(145deg, #101816 0%, #151f1d 100%);
     }
 
     main {
       max-width: 960px;
       margin: 0 auto;
+      padding: 2.25rem;
+      border: 1px solid #2a3a37;
+      border-radius: 1.25rem;
+      background: rgb(19 29 27 / 92%);
+      box-shadow: 0 24px 60px rgb(0 0 0 / 35%);
     }
 
     h1 {
-      margin-bottom: 0.5rem;
+      margin: 0 0 0.5rem;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      line-height: 1;
+      letter-spacing: -0.03em;
     }
 
     .subtitle {
-      margin-top: 0;
-      color: #526078;
+      margin: 0;
+      color: #9db3af;
+      font-size: 1rem;
     }
 
     .table-wrap {
       overflow-x: auto;
-      margin-top: 1.5rem;
+      margin-top: 1.75rem;
+      border: 1px solid #2a3a37;
       border-radius: 0.75rem;
-      background: #fff;
-      box-shadow: 0 8px 24px rgb(23 32 51 / 8%);
+      background: #172321;
+      box-shadow: 0 12px 32px rgb(0 0 0 / 20%);
     }
 
     table {
@@ -48,15 +63,25 @@
 
     th,
     td {
-      padding: 0.9rem 1rem;
-      border-bottom: 1px solid #e6eaf0;
+      padding: 1rem 1.1rem;
+      border-bottom: 1px solid #2a3a37;
       white-space: nowrap;
     }
 
     th {
-      background: #eaf0fb;
-      color: #34425c;
-      font-size: 0.875rem;
+      background: #20332f;
+      color: #72d6c7;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    tbody tr {
+      transition: background 160ms ease;
+    }
+
+    tbody tr:hover {
+      background: rgb(45 212 191 / 7%);
     }
 
     tbody tr:last-child td {
@@ -64,17 +89,33 @@
     }
 
     td:last-child {
+      color: #72d6c7;
       font-weight: 700;
-      color: #174ea6;
     }
 
     #status {
       min-height: 1.5rem;
-      color: #526078;
+      margin: 1.25rem 0 0;
+      color: #9db3af;
     }
 
     #status.error {
-      color: #a12622;
+      color: #ff9e9e;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 1.25rem 0.75rem;
+      }
+
+      main {
+        padding: 1.25rem;
+      }
+
+      th,
+      td {
+        padding: 0.8rem;
+      }
     }
   </style>
 </head>
