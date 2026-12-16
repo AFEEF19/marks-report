@@ -23,6 +23,46 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Calculate and print student averages
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+
+          const lines = fs.readFileSync("marks.csv", "utf8").trim().split(/\r?\n/);
+          const headers = lines[0].split(",").map((value) => value.trim());
+          if (headers.length < 2 || headers[0] !== "Student") {
+            throw new Error("marks.csv must start with Student and subject columns.");
+          }
+
+          const students = lines.slice(1).filter((line) => line.trim()).map((line) => {
+            const values = line.split(",").map((value) => value.trim());
+            if (values.length !== headers.length || !values[0]) {
+              throw new Error("Each row must include a student and a mark for every subject.");
+            }
+
+            const marks = values.slice(1).map(Number);
+            if (values.slice(1).some((value) => value === "") || marks.some((mark) => !Number.isFinite(mark))) {
+              throw new Error(`Invalid mark for ${values[0]}.`);
+            }
+
+            return {
+              name: values[0],
+              average: marks.reduce((total, mark) => total + mark, 0) / marks.length,
+            };
+          });
+
+          if (students.length === 0) {
+            throw new Error("marks.csv does not contain any students.");
+          }
+
+          const summary = ["## Student averages", "", "| Student | Average |", "| --- | ---: |"];
+          for (const student of students) {
+            const average = student.average.toFixed(2);
+            console.log(`${student.name}: ${average}`);
+            summary.push(`| ${student.name} | ${average} |`);
+          }
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary.join("\n")}\n`);
+          NODE
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload site
